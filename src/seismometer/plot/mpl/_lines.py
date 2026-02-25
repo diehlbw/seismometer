@@ -202,7 +202,7 @@ def performance_confidence(axis, perf_stats, conf, metric, color=None) -> None:
     else:
         raise ValueError(f"Tried to plot a confidence region on an unsupported metric '{metric}'.")
 
-    perf_stats.loc[:, metric], lower, upper = conf.region(conf, perf_stats[metric], metric_N)
+    _metric_values, lower, upper = conf.region(conf, perf_stats[metric], metric_N)
     performance_region_plot(axis, lower, upper, perf_stats["Threshold"], color=color)
 
 

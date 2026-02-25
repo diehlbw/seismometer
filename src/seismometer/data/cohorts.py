@@ -274,6 +274,7 @@ def label_cohorts_categorical(series: SeriesOrArray, cat_values: Optional[list] 
         np.array of ints indicating the bin index for each value in the input series.
         List of string labels for each bin; which is the list of categories.
     """
+    series = series.copy()
     series.name = "cohort"
     series.cat._name = "cohort"  # CategoricalAccessors have a different name..
 

@@ -217,8 +217,8 @@ class SingleReportWrapper(ReportWrapper):
                 "Install with `pip install ydata-profiling`."
             )
 
-        self._df = self._df.loc[:, [col for col in self._df.columns if col not in self._exclude_cols]]
-        self._report = ProfileReport(self._df, title=self._title, config_file=PROFILING_CONFIG_PATH)
+        df = self._df.loc[:, [col for col in self._df.columns if col not in self._exclude_cols]]
+        self._report = ProfileReport(df, title=self._title, config_file=PROFILING_CONFIG_PATH)
 
     def _parse_alerts(self) -> None:
         """

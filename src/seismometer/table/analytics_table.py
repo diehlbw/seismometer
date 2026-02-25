@@ -394,19 +394,20 @@ class AnalyticsTable:
 
         # Add statistics_data if provided.
         if self.statistics_data is not None:
-            self.statistics_data["Score"] = pd.Categorical(
-                self.statistics_data["Score"], categories=self.score_columns, ordered=True
+            stats = self.statistics_data.copy()
+            stats["Score"] = pd.Categorical(
+                stats["Score"], categories=self.score_columns, ordered=True
             )
-            self.statistics_data["Target"] = pd.Categorical(
-                self.statistics_data["Target"], categories=self.target_columns, ordered=True
+            stats["Target"] = pd.Categorical(
+                stats["Target"], categories=self.target_columns, ordered=True
             )
-            self.statistics_data = self.statistics_data.sort_values(
+            stats = stats.sort_values(
                 by=[self.top_level, self._get_second_level[self.top_level]]
             )
             data = (
-                pd.merge(data, self.statistics_data, how="inner", on=["Score", "Target"])
+                pd.merge(data, stats, how="inner", on=["Score", "Target"])
                 if data is not None
-                else self.statistics_data
+                else stats
             )
 
         return data

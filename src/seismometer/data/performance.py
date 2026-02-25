@@ -553,9 +553,10 @@ def as_percentages(proba: np.ndarray) -> np.ndarray:
     np.ndarray
         array-like list of percentages.
     """
-    if proba.max() < 2:
-        proba *= 100
-    return proba
+    result = np.array(proba, copy=True)
+    if result.max() < 2:
+        result *= 100
+    return result
 
 
 def as_probabilities(perc: np.ndarray) -> np.ndarray:
@@ -572,6 +573,7 @@ def as_probabilities(perc: np.ndarray) -> np.ndarray:
     np.ndarray
         array-like list of probabilities.
     """
-    if perc.max() > 2:
-        perc /= 100
-    return perc
+    result = np.array(perc, copy=True)
+    if result.max() > 2:
+        result /= 100
+    return result
