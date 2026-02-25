@@ -56,8 +56,10 @@ def indented_function(func: Callable[..., Any]) -> Callable[..., Any]:
     def wrapped_func(*args, **kwargs):
         old = builtins.print
         builtins.print = lambda x, *args, **kwargs: old("> ", x, *args, **kwargs)
-        res = func(*args, **kwargs)
-        builtins.print = old
+        try:
+            res = func(*args, **kwargs)
+        finally:
+            builtins.print = old
         return res
 
     return wrapped_func
