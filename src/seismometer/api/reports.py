@@ -3,7 +3,7 @@ from typing import Optional
 
 from seismometer.controls.categorical import ExploreCategoricalPlots
 from seismometer.controls.categorical_single_column import ExploreSingleCategoricalPlots
-from seismometer.core.autometrics import store_call_parameters
+from seismometer.autometrics import store_call_parameters
 from seismometer.core.decorators import export
 from seismometer.data.filter import FilterRule
 from seismometer.report.profiling import ComparisonReportWrapper, SingleReportWrapper

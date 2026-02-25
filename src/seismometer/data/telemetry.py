@@ -4,7 +4,7 @@ from typing import Any, Callable, Dict, List, Optional, Union
 import numpy as np
 import pandas as pd
 
-from seismometer.core.autometrics import AutomationManager
+from seismometer.autometrics import AutomationManager
 from seismometer.core.io import slugify
 from seismometer.data.filter import FilterRule
 from seismometer.data.otel import MetricTelemetryManager

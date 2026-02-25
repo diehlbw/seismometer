@@ -9,7 +9,7 @@ from typing import Optional
 
 import pandas as pd
 
-from seismometer.core.autometrics import initialize_otel_config
+from seismometer.autometrics import initialize_otel_config
 
 # isort: split
 from seismometer.api import *

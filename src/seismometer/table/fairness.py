@@ -11,7 +11,7 @@ from ipywidgets import HTML, Box, FloatSlider, Layout, ValueWidget, VBox
 from seismometer.controls.explore import ExplorationWidget, ModelOptionsWidget
 from seismometer.controls.selection import MultiselectDropdownWidget, MultiSelectionListWidget
 from seismometer.controls.styles import BOX_GRID_LAYOUT, WIDE_LABEL_STYLE, html_title
-from seismometer.core.autometrics import store_call_parameters
+from seismometer.autometrics import store_call_parameters
 from seismometer.data import pandas_helpers as pdh
 from seismometer.data import telemetry
 from seismometer.data.filter import FilterRule

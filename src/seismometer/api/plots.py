@@ -7,7 +7,7 @@ from IPython.display import HTML, SVG
 
 import seismometer.plot as plot
 from seismometer.controls.decorators import disk_cached_html_segment
-from seismometer.core.autometrics import store_call_parameters
+from seismometer.autometrics import store_call_parameters
 from seismometer.core.decorators import export
 from seismometer.data import get_cohort_data, get_cohort_performance_data
 from seismometer.data import pandas_helpers as pdh

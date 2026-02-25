@@ -13,7 +13,7 @@ from seismometer.controls.decorators import disk_cached_html_segment
 from seismometer.controls.explore import ExplorationWidget
 from seismometer.controls.selection import MultiselectDropdownWidget, MultiSelectionListWidget
 from seismometer.controls.styles import BOX_GRID_LAYOUT, html_title
-from seismometer.core.autometrics import store_call_parameters
+from seismometer.autometrics import store_call_parameters
 from seismometer.core.decorators import export
 from seismometer.data import telemetry
 from seismometer.data.filter import FilterRule
