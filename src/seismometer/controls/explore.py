@@ -74,8 +74,11 @@ class UpdatePlotWidget(Box):
         def callback_wrapper(button):
             button.description = self.UPDATING_PLOTS
             button.disabled = True
-            callback(button)
-            button.description = self.UPDATE_PLOTS
+            try:
+                callback(button)
+            finally:
+                button.description = self.UPDATE_PLOTS
+                button.disabled = False
 
         self.plot_button.on_click(callback_wrapper)
 

@@ -223,13 +223,15 @@ class HierarchicalSelectionWidget(VBox):
         if self.value_update_in_progress:
             return
         self.value_update_in_progress = True
-        self._update_chained_options()
-        self.value = {
-            k: tuple(self.widgets[k].value)
-            for k in self.hierarchy.column_order
-            if k in self.widgets and self.widgets[k].value
-        }
-        self.value_update_in_progress = False
+        try:
+            self._update_chained_options()
+            self.value = {
+                k: tuple(self.widgets[k].value)
+                for k in self.hierarchy.column_order
+                if k in self.widgets and self.widgets[k].value
+            }
+        finally:
+            self.value_update_in_progress = False
 
     def _update_chained_options(self):
         """Update child widget options based on upstream selections using hierarchy + combinations."""
@@ -370,9 +372,11 @@ class FlatSelectionWidget(VBox):
     def _on_value_change(self, change=None):
         """Push self.value to widgets"""
         self.value_update_in_progress = True
-        for key, widget in self.widgets.items():
-            widget.value = self.value.get(key, ())
-        self.value_update_in_progress = False
+        try:
+            for key, widget in self.widgets.items():
+                widget.value = self.value.get(key, ())
+        finally:
+            self.value_update_in_progress = False
 
     def get_selection_text(self) -> str:
         """Description of selected values across all flat fields."""
@@ -503,10 +507,12 @@ class MultiSelectionListWidget(ValueWidget, VBox):
     def _on_value_change(self, change=None):
         """Bubble up changes."""
         self.value_update_in_progress = True
-        updated_values = {key: self.value.get(key, ()) for key in self.selection_widgets}
-        for key, value in updated_values.items():
-            self.selection_widgets[key].value = value
-        self.value_update_in_progress = False
+        try:
+            updated_values = {key: self.value.get(key, ()) for key in self.selection_widgets}
+            for key, value in updated_values.items():
+                self.selection_widgets[key].value = value
+        finally:
+            self.value_update_in_progress = False
 
     def get_selection_text(self) -> str:
         """Return the header text for the widget."""
