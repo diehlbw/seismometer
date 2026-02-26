@@ -198,7 +198,7 @@ def generate_analytics_data(
             else data
         )
         if per_context:
-            logger.info(f"For {(first, second)} pair, after combinig scores, data has {len(data)} rows.")
+            logger.info(f"For {(first, second)} pair, after combining scores, data has {len(per_context_data)} rows.")
         current_row.update(
             calculate_stats(
                 per_context_data[[target, score]],

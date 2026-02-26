@@ -248,6 +248,9 @@ def post_process_event(
     label_na_map = dataframe[label_col].isna()
     time_na_map = dataframe[time_col].isna()
 
+    # Capture counts before imputation for accurate logging
+    pre_impute_no_time_count = (label_na_map & time_na_map).sum()
+
     if impute_val_with_time is not None:
         dataframe.loc[(label_na_map & ~time_na_map), label_col] = impute_val.with_time
     if impute_val_no_time is not None:
@@ -260,8 +263,8 @@ def post_process_event(
     try_casting(dataframe, label_col, column_dtype)
 
     # Log how many rows were imputed/changed
-    imputed_with_time = ((label_na_map & ~time_na_map) & dataframe[label_col].notna()).sum()
-    imputed_no_time = (dataframe[label_col].isna()).sum()
+    imputed_with_time = (label_na_map & ~time_na_map).sum()
+    imputed_no_time = pre_impute_no_time_count
     logger.debug(
         f"Post-processing of events for {label_col} and {time_col} complete. "
         f"Imputed {imputed_with_time} rows with time, {imputed_no_time} rows with no time."
@@ -405,51 +408,47 @@ def _merge_with_strategy(
     pd.DataFrame
         The merged dataframe.
     """
-    try:
-        ct_times = one_event[event_ref].notna().sum()
+    ct_times = one_event[event_ref].notna().sum()
 
-        # If there are no times in the event frame, merge the first row for each group
-        if ct_times == 0:
-            # Set the filtered frame to the first row for each group and throw a value error
-            # which is passed before merging.
-            one_event_filtered = one_event.groupby(pks).first()
-            raise ValueError(f"No times found for {event_display}, merging first row for each group.")
+    # If there are no times in the event frame, merge the first row for each group
+    if ct_times == 0:
+        logger.warning(f"No times found for {event_display}, merging first row for each group.")
+        one_event_filtered = one_event.groupby(pks).first().reset_index()
+        return pd.merge(predictions, one_event_filtered, on=pks, how="left")
 
-        if ct_times != len(one_event.index):
-            logger.warning(f"Inconsistent event times for {event_display}, only considering events with times.")
-            one_event = one_event.dropna(subset=[event_ref])
+    if ct_times != len(one_event.index):
+        logger.warning(f"Inconsistent event times for {event_display}, only considering events with times.")
+        one_event = one_event.dropna(subset=[event_ref])
 
-        if merge_strategy == "forward" or merge_strategy == "nearest":
-            predictions_with_events = pd.merge_asof(
-                predictions,
-                one_event.dropna(subset=[event_ref]),
-                left_on=pred_ref,
-                right_on=event_ref,
-                by=pks,
-                direction=merge_strategy,
-            )
-            event_val_col = event_value(event_display)
-            if logger.isEnabledFor(logging.INFO) and event_val_col in predictions_with_events:
-                added_events_count = predictions_with_events[event_val_col].eq(1).sum()
-                logger.info(f"Added {added_events_count} events (value=1) for {event_display}.")
+    if merge_strategy == "forward" or merge_strategy == "nearest":
+        predictions_with_events = pd.merge_asof(
+            predictions,
+            one_event.dropna(subset=[event_ref]),
+            left_on=pred_ref,
+            right_on=event_ref,
+            by=pks,
+            direction=merge_strategy,
+        )
+        event_val_col = event_value(event_display)
+        if logger.isEnabledFor(logging.INFO) and event_val_col in predictions_with_events:
+            added_events_count = predictions_with_events[event_val_col].eq(1).sum()
+            logger.info(f"Added {added_events_count} events (value=1) for {event_display}.")
 
-            logger.debug(
-                f"Merged {event_display} using {merge_strategy} strategy on {pred_ref} and {event_ref} with "
-                f"keys {pks}. There are {len(predictions_with_events)} predictions."
-            )
-            return predictions_with_events
+        logger.debug(
+            f"Merged {event_display} using {merge_strategy} strategy on {pred_ref} and {event_ref} with "
+            f"keys {pks}. There are {len(predictions_with_events)} predictions."
+        )
+        return predictions_with_events
 
-        # Assume sorted on event_ref before being passed in
-        if merge_strategy == "first":
-            logger.debug(f"Updating events to only keep the first occurrence for each {event_display}.")
-            one_event_filtered = one_event.groupby(pks).first().reset_index()
-        if merge_strategy == "last":
-            logger.debug(f"Updating events to only keep the last occurrence for each {event_display}.")
-            one_event_filtered = one_event.groupby(pks).last().reset_index()
-
-    except ValueError as e:
-        logger.warning(e)
-        pass
+    # Assume sorted on event_ref before being passed in
+    if merge_strategy == "first":
+        logger.debug(f"Updating events to only keep the first occurrence for each {event_display}.")
+        one_event_filtered = one_event.groupby(pks).first().reset_index()
+    elif merge_strategy == "last":
+        logger.debug(f"Updating events to only keep the last occurrence for each {event_display}.")
+        one_event_filtered = one_event.groupby(pks).last().reset_index()
+    else:
+        raise ValueError(f"Unhandled merge strategy '{merge_strategy}' for {event_display}.")
 
     return pd.merge(predictions, one_event_filtered, on=pks, how="left")
 

@@ -98,9 +98,8 @@ def _censor_small_groups(
     """Reduces the data to only the data where each group has sufficient size per timestamp."""
     counts = dataframe.groupby(group_columns, observed=True).count()
     msk_min = counts[event_col] <= censor_threshold
-    invmask = counts[msk_min].reset_index()[group_columns]
-    invmask["DROPPING"] = 1
-
-    return_data = dataframe.merge(invmask, on=group_columns, how="outer")
-    return_data = return_data.loc[return_data["DROPPING"] != 1]
+    # Use anti-join: identify groups to drop, then exclude them
+    drop_groups = counts[msk_min].reset_index()[group_columns]
+    merged = dataframe.merge(drop_groups, on=group_columns, how="left", indicator=True)
+    return_data = dataframe[merged["_merge"] == "left_only"]
     return return_data[group_columns + [event_col]]

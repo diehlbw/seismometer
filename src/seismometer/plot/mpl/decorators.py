@@ -43,9 +43,9 @@ def render_as_svg(plot_fn: Callable[..., plt.Figure]) -> Callable[..., SVG]:
 
     @wraps(plot_fn)
     def plot_wrapper(*args, **kwargs):
-        plot_fn(*args, **kwargs)
+        fig = plot_fn(*args, **kwargs)
         svg = to_svg()
-        plt.close()
+        plt.close(fig)
         return svg
 
     return plot_wrapper

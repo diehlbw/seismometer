@@ -48,6 +48,8 @@ class OrdinalCategoricalSinglePlot:
         self.title = title
 
         sg = Seismogram()
+        if not cohort_dict:
+            raise ValueError("cohort_dict must not be empty.")
         self.cohort_col = next(iter(cohort_dict))
         self.cohort_values = list(cohort_dict[self.cohort_col])
         self.dataframe = sg.dataframe[[self.cohort_col, self.metric_col]]
@@ -62,6 +64,7 @@ class OrdinalCategoricalSinglePlot:
         Extracts the unique metric values for the provided metric column.
         """
         sg = Seismogram()
+        values = None
         if self.metric_col in sg.metrics:
             values = sg.metrics[self.metric_col].metric_details.values
         if values:

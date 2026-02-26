@@ -2,7 +2,7 @@ import logging
 from typing import Any
 
 from IPython.display import HTML, SVG
-from jinja2 import Environment, PackageLoader, TemplateNotFound
+from jinja2 import Environment, PackageLoader, TemplateNotFound, select_autoescape
 
 FULL_WIDTH_STYLE = "width: 100%; max-width: 1200px;"
 
@@ -10,7 +10,12 @@ logger = logging.getLogger("seismometer")
 
 # Initializing Jinja
 package_loader = PackageLoader("seismometer", "html/resources")
-jinja2_env = Environment(lstrip_blocks=True, trim_blocks=True, loader=package_loader)
+jinja2_env = Environment(
+    lstrip_blocks=True,
+    trim_blocks=True,
+    loader=package_loader,
+    autoescape=select_autoescape(["html"]),
+)
 
 
 def render_info_template(info_vals: dict[str, Any]) -> HTML:

@@ -11,7 +11,7 @@ class AnalyticsTableConfig:
         *,
         decimals: int = 3,
         columns_show_percentages: Union[str, List[str]] = "Prevalence",
-        percentages_decimals: int = 0,
+        percentages_decimals: int = 2,
     ):
         """
         Initializes the AnalyticsTableConfig class with provided parameters.
@@ -23,7 +23,7 @@ class AnalyticsTableConfig:
         columns_show_percentages : Union[str, List[str]], optional
             Columns that will display values as percentages in the analytics table, by default "Prevalence".
         percentages_decimals : int, optional
-            The number of decimal places for percentage values in the analytics table, by default 0.
+            The number of decimal places for percentage values in the analytics table, by default 2.
         """
 
         self.decimals = decimals

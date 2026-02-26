@@ -754,6 +754,8 @@ class MultiselectDropdownWidget(ValueWidget, VBox):
 
     def _on_value_change(self, change=None):
         """Bubble up changes."""
+        if change is None:
+            return
         self.selection_options.children = [self.buttons[val] for val in change["new"]]
         self.dropdown.value = -2
 

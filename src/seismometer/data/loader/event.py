@@ -97,7 +97,7 @@ def parquet_loader(config: ConfigProvider) -> pd.DataFrame:
             copy=False,
         )
         logger.debug(f"Loaded {len(events)} events from {config.event_path}.")
-    except BaseException:
+    except Exception:
         logger.warning(f"No events found at {config.event_path}")
         events = pd.DataFrame(columns=config.entity_keys + ["Type", "Time", "Value"])
 
@@ -121,6 +121,9 @@ def post_transform_fn(config: ConfigProvider, events: pd.DataFrame) -> pd.DataFr
         The transformed events dataframe.
     """
     # Time column in events is known
+    if "Time" not in events.columns:
+        logger.warning("Events DataFrame is missing the 'Time' column; skipping datetime conversion.")
+        return events
     events["Time"] = events["Time"].astype("<M8[ns]")
 
     logger.debug("Transformed events dataframe with Time as datetime64[ns].")
@@ -288,7 +291,7 @@ def _sv_loader(config: ConfigProvider, sep) -> pd.DataFrame:
         for col in [usage.entity_id, usage.context_id, usage.predict_time]:
             if col is not None and defined_types[col] == "object":
                 events[col] = events[col].astype(str)
-    except BaseException:
+    except Exception:
         logger.warning(f"No events found at {config.event_path}")
         events = pd.DataFrame(columns=config.entity_keys + ["Type", "Time", "Value"])
 

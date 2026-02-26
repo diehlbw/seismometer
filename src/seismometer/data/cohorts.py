@@ -258,7 +258,7 @@ def has_good_binning(bin_ixs: List, bin_edges: List) -> None:
         raise IndexError("Splits provided contain some empty bins.")
 
 
-def label_cohorts_categorical(series: SeriesOrArray, cat_values: Optional[list] = None) -> Tuple[pd.Series, list[str]]:
+def label_cohorts_categorical(series: SeriesOrArray, cat_values: Optional[list] = None) -> pd.Series:
     """
     Bin a categorical series of data, reduced to a set of category values.
 

@@ -125,6 +125,10 @@ class Seismogram(object, metaclass=Singleton):
             logger.debug("Data already loaded; pass reset=True to clear data and re-evaluate.")
             return
 
+        if reset:
+            self.get_ordinal_categorical_metrics.cache_clear()
+            self.get_ordinal_categorical_groups.cache_clear()
+
         self._load_metadata()
 
         logger.debug("Loading dataframe from dataloader.")
@@ -364,8 +368,18 @@ class Seismogram(object, metaclass=Singleton):
         Loads metadata including model name (by default, "UNDEFINED MODEL") and set of threshold values
         (by default, [0.8, 0.5]) to display on performance plots.
         """
-        with open(self.config.metadata_path, "r") as file:
-            self._metadata = json.load(file)
+        try:
+            with open(self.config.metadata_path, "r") as file:
+                self._metadata = json.load(file)
+        except FileNotFoundError:
+            raise FileNotFoundError(
+                f"Metadata file not found at '{self.config.metadata_path}'. "
+                "Ensure the path is correct and the file exists."
+            )
+        except json.JSONDecodeError as exc:
+            raise ValueError(
+                f"Metadata file at '{self.config.metadata_path}' contains invalid JSON: {exc}"
+            ) from exc
         try:
             self.thresholds: list[float] = self._metadata["thresholds"]
         except KeyError:

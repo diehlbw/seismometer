@@ -277,6 +277,7 @@ class SingleReportWrapper(ReportWrapper):
         """
         if len(self._parsed_alerts.alerts) == 0:
             display(HTML("<p>No alerts to display</p>"))
+            return
 
         html_children = []
 

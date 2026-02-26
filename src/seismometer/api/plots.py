@@ -144,7 +144,7 @@ def plot_leadtime_enc(score=None, ref_time=None, target_event=None):
     score = score or sg.output
     ref_time = ref_time or sg.predict_time
     target_event = pdh.event_value(target_event or sg.target)
-    target_zero = pdh.event_time(target_event or sg.time_zero)
+    target_zero = pdh.event_time(target_event)
     max_hours = sg.event_aggregation_window_hours(target_event)
     threshold = sg.thresholds[0]
     target_data = FilterRule.isin(target_event, (0, 1)).filter(sg.dataframe)
@@ -267,16 +267,18 @@ def _plot_leadtime_enc(
     """
     if target_event not in dataframe:
         logger.error(f"Target event ({target_event}) not found in dataset. Cannot plot leadtime.")
-        return
+        return template.render_title_message("Missing Data", f"Target event ({target_event}) not found in dataset.")
 
     if target_zero not in dataframe:
         logger.error(f"Target event time-zero ({target_zero}) not found in dataset. Cannot plot leadtime.")
-        return
+        return template.render_title_message(
+            "Missing Data", f"Target event time-zero ({target_zero}) not found in dataset."
+        )
 
     summary_data = dataframe[dataframe[target_event] == 1]
     if len(summary_data.index) == 0:
         logger.error(f"No positive events ({target_event}=1) were found")
-        return
+        return template.render_title_message("No Data", f"No positive events ({target_event}=1) were found.")
 
     cohort_mask = summary_data[cohort_col].isin(subgroups)
     threshold_mask = summary_data[score] > threshold
@@ -1006,7 +1008,7 @@ def plot_model_target_comparison(
         assert_valid_performance_metrics_df(plot_data)
     except ValueError:
         return template.render_censored_plot_message(sg.censor_threshold)
-    svg = plot.cohort_evaluation_vs_threshold(plot_data, cohort_feature="ScoreName")
+    svg = plot.cohort_evaluation_vs_threshold(plot_data, cohort_feature="TargetName")
     title = f"Model Metrics: {', '.join(targets)} vs {score}"
     return template.render_title_with_image(title, svg)
 

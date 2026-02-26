@@ -159,7 +159,7 @@ class ConfigProvider:
             if metric.source in self._metrics:
                 logging.warning(
                     f"{metric.source} is also the source for {self._metrics[metric.source].display_name}. "
-                    + "Skipping {metric.display_name}."
+                    + f"Skipping {metric.display_name}."
                 )
                 continue
             self._metrics[metric.source] = metric
@@ -174,7 +174,7 @@ class ConfigProvider:
         for group in self._metric_groups:
             self._metric_groups[group] = sorted(list(set(self._metric_groups[group])))
         for metric_type in self._metric_types:
-            self._metric_types[metric_type] = sorted(list(set(self.metric_types[metric_type])))
+            self._metric_types[metric_type] = sorted(list(set(self._metric_types[metric_type])))
 
     def _load_output_as_metric(self):
         # For backward compatibility, outputs are loaded as Metrics with metric type of "binary classification".
@@ -461,7 +461,7 @@ class ConfigProvider:
     def event_types(self) -> list:
         """List of all event types referenced in usage configuration."""
         if not self.events:
-            return self.usage.primary_target
+            return [self.usage.primary_target]
 
         events = [source for event in self.events for source in event.source]
         return list(set(events))

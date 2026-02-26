@@ -216,6 +216,8 @@ def calibration(
     axis : Optional[plt.Axes], optional
         The matplotlib axis to draw, by default None; creates a new figure.
     """
+    if truth is None or output is None:
+        return axis.get_figure()
     # Normalize scores for binary classfiers
     if (output > 1).any():
         output = output / 100.0
@@ -257,6 +259,8 @@ def histogram_stacked(
         A flag to show the legend, by default True.
 
     """
+    if y_label is None or output is None:
+        return axis.get_figure()
     # Normalize scores for binary classfiers
     if (output > 1).any():
         output = output / 100.0

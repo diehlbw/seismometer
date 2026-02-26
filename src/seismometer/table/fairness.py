@@ -217,6 +217,8 @@ def fairness_table(
         cohort_data = pd.DataFrame.from_records(
             cohort_values, index=pd.MultiIndex.from_tuples(cohort_indices, names=[COHORT, CLASS])
         )
+        if cohort_data.empty or cohort_data[COUNT].max() == 0:
+            continue
         cohort_ratios = cohort_data.div(cohort_data.loc[cohort_data[COUNT].idxmax()], axis=1)
 
         cohort_icons = cohort_ratios.drop(COUNT, axis=1).map(

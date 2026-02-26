@@ -136,7 +136,8 @@ class AnalyticsTable:
         self._initializing = False
         self.per_context = per_context
         self.censor_threshold = censor_threshold
-        logger.info(f"Starting analytics table, data has {len(self.df)} rows.")
+        if self.df is not None:
+            logger.info(f"Starting analytics table, data has {len(self.df)} rows.")
 
     def _validate_df_statistics_data(self):
         if not self._initializing:  # Skip validation during initial setup

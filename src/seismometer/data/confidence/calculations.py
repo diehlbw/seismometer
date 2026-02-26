@@ -145,6 +145,9 @@ def logit_interval(conf: ConfidenceParam, theta, n) -> ValueWithCI:
         An upper bound on the expected value of theta at the given confidence level
     """
     alpha = 1 - conf.level
+    # Clamp theta to avoid division by zero at boundary proportions (0 or 1)
+    _epsilon = np.finfo(float).eps
+    theta = np.clip(theta, _epsilon, 1 - _epsilon)
     # Get the variance of the statistic in log-space
     tau = 1 / np.sqrt(n * theta * (1 - theta))
     # Calculate the adjusted p value for the log-space distribution
